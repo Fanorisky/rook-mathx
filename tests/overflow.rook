@@ -1,0 +1,5 @@
+// runtime: integer addition overflow
+import lib as api
+fn main() {
+    print(api.add(9223372036854775807, 1))
+}

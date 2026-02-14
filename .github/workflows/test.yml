@@ -1,0 +1,36 @@
+name: Public SDK
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build
+      - run: bash .github/test.sh binary
+  windows:
+    runs-on: windows-latest
+    steps:
+      - run: git config --global core.autocrlf input
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: cygwin/cygwin-install-action@v7
+        with:
+          packages: tar xz gcc-g++ cmake ninja git python3 ca-certificates curl
+      - shell: pwsh
+        run: bash .github/test.sh cygwin
+  macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: brew install gcc ninja nlohmann-json
+      - run: |
+          gcc=$(ls "$(brew --prefix gcc)"/bin/gcc-[0-9]* | head -1)
+          export CC="$gcc" CXX="${gcc%gcc-*}g++-${gcc##*-}"
+          bash .github/test.sh source

@@ -1,0 +1,5 @@
+// compile: Int
+import lib as api
+fn main() {
+    print(api.add("wrong", 2))
+}
