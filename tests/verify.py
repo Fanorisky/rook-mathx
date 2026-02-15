@@ -63,7 +63,7 @@ with tempfile.TemporaryDirectory(prefix="rook-mathx-") as tmp:
     # Exercise a separate application, including package resolution and static C11.
     app = work / "app"
     run("rook", "new", app)
-    run("rook", "add", os.path.relpath(repo, app), "--offline", cwd=app)
+    run("rook", "add", repo, "--offline", cwd=app)
     main = (repo / "tests/main.rook").read_text(encoding="utf-8")
     (app / "src/main.rook").write_text(main.replace("import lib as ", "import mathx as "), encoding="utf-8")
     run("rook", "install", "--offline", "--frozen", cwd=app)
