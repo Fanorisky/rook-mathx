@@ -11,6 +11,13 @@ jobs:
           persist-credentials: false
       - run: sudo apt-get update && sudo apt-get install -y ninja-build
       - run: bash .github/test.sh binary
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: mathx-linux
+          path: dist/*.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 2
   windows:
     runs-on: windows-latest
     steps:
@@ -23,6 +30,13 @@ jobs:
           packages: tar xz gcc-g++ cmake ninja git python3 ca-certificates curl
       - shell: pwsh
         run: bash .github/test.sh cygwin
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: mathx-windows
+          path: dist/*.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 2
   macos:
     runs-on: macos-15
     steps:
@@ -34,3 +48,10 @@ jobs:
           gcc=$(ls "$(brew --prefix gcc)"/bin/gcc-[0-9]* | head -1)
           export CC="$gcc" CXX="${gcc%gcc-*}g++-${gcc##*-}"
           bash .github/test.sh source
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: mathx-macos
+          path: dist/*.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 2
