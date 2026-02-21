@@ -25,11 +25,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: cygwin/cygwin-install-action@v7
+      - uses: msys2/setup-msys2@v2
         with:
-          packages: tar xz gcc-g++ cmake ninja git python3 ca-certificates curl
-      - shell: pwsh
-        run: bash .github/test.sh cygwin
+          msystem: MINGW64
+          update: true
+          install: mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake mingw-w64-x86_64-ninja mingw-w64-x86_64-nlohmann-json mingw-w64-x86_64-python git
+      - shell: msys2 {0}
+        run: bash .github/test.sh mingw
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: mathx-windows

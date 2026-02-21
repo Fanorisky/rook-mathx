@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 # Test a fresh consumer against pinned public release archives.
 set -euo pipefail
+if [[ $1 == cygwin || $1 == mingw ]]; then
+    export LANG=C.UTF-8
+fi
 if [[ $1 == cygwin ]]; then
-    export PATH=/usr/bin:/bin LANG=C.UTF-8 TMPDIR=/tmp
+    export PATH=/usr/bin:/bin TMPDIR=/tmp
 fi
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -24,7 +27,7 @@ if [[ $1 == binary ]]; then
     sdk="$work/rook-2.0.0-linux-x86_64"
 else
     download RookLang rook-2.0.0-source.tar.gz 171c489e2f6bef7a10a57a4d1cb1e581d960adf207cca42dca5735d325dcc20a
-    if [[ $1 == cygwin ]]; then
+    if [[ $1 == cygwin || $1 == mingw ]]; then
         curl --retry 3 -fsSL -o "$work/json.tar.xz" https://github.com/nlohmann/json/releases/download/v3.12.0/json.tar.xz
         echo "42f6e95cad6ec532fd372391373363b62a14af6d771056dbfc86160e6dfff7aa  $work/json.tar.xz" | sha256sum -c
         tar -C "$work" -xf "$work/json.tar.xz"
