@@ -1,0 +1,9 @@
+namespace mathx
+extern plugin "mathx" {
+    fn add(a: Int, b: Int) -> Int
+    fn calls() -> Int
+    fn pick(first: Bool, a: Float, b: Float) -> Float
+    fn echoText(text: String) -> String
+    fn echoBytes(data: Bytes) -> Bytes
+    fn single(value: Float32) -> Float32
+}

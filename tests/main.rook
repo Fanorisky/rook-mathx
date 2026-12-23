@@ -1,0 +1,14 @@
+import lib as mathx
+import bytes
+fn main() {
+    assert(mathx.calls() == 0, "fresh instance")
+    print(mathx.add(20, 22))
+    assert(mathx.calls() == 1, "one addition")
+    assert(mathx.single(float32(0.5)) == float32(0.5), "Float32")
+    print(mathx.pick(false, 1.5, 2.25))
+    print(mathx.echoText("Halo, 世界"))
+    match bytes.encodeUtf8("abc") {
+        Ok(data) => assert(mathx.echoBytes(data) == data, "bytes")
+        Err(e) => assert(false, e)
+    }
+}
