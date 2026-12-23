@@ -35,4 +35,6 @@ python3 tests/verify.py --sdk "$SDK"
 
 Use `-DROOK_LINK_STATIC=ON` for a static archive. The suite compares independently loaded RBC and C11 with a fresh packaged VM consumer and static native build. CI uses pinned release archives without a sibling source checkout. See [CI](https://github.com/Fanorisky/rook-mathx/actions) and the [release notes](https://github.com/Fanorisky/rook-mathx/releases) for verified targets. Android API 28 and Web use build-time linking. Windows refers to Cygwin x86_64.
 
+Binary downloads contain the independently tested shared and static libraries for one target, along with the bindings and licenses. To load one explicitly, pass its file in `lib` to `castlevm demo.rbc --trust-plugins --plugin PATH`. Use the source package for `rook add`. The binary archive's manifest describes the matching source package. Run `tests/verify.py` with `--dist ../artifacts` to reproduce the archive. CI tests the stable public plugin SDK against the earliest compatible Rook toolchain.
+
 Original code is [MIT licensed](LICENSE).

@@ -5,9 +5,11 @@ import os
 import shutil
 import subprocess
 import tempfile
+import tarfile
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--sdk", required=True, type=Path, help="Extracted plugin SDK prefix")
+parser.add_argument("--dist", type=Path, help="Archive the tested libraries here")
 opts = parser.parse_args()
 repo = Path(__file__).resolve().parents[1]
 sdk = Path(shutil.which("rook")).resolve().parents[1]
@@ -60,6 +62,20 @@ with tempfile.TemporaryDirectory(prefix="rook-mathx-") as tmp:
         "-o", work / "dynamic")
     compare(work / "dynamic", *flags)
 
+    # Independently build the static SDK entry and test it in emitted C11.
+    linked = work / "linked"
+    run("cmake", "-S", repo, "-B", linked, "-G", "Ninja", "-DCMAKE_BUILD_TYPE=Release",
+        "-DROOK_LINK_STATIC=ON", "-DRookPlugin_DIR=" + str(opts.sdk.resolve() / "lib/cmake/RookPlugin"))
+    run("cmake", "--build", linked, "-j2")
+    archive = linked / "mathx.a"
+    run("rook", "stage-plugins", "tests/main.rook", "--target", target,
+        "--trust-plugins", "--offline", "-o", work / "stage")
+    run(cc, "-std=c11", "-fexceptions", "-DROOK_STATIC_PLUGINS", "-I", sdk / "include",
+        "-I", work / "stage", "-c", work / "demo.c", "-o", work / "linked.o")
+    run(cxx, work / "linked.o", archive, sdk / "lib/libcastle_runtime.a", "-pthread",
+        *libraries, "-o", work / "direct")
+    compare(work / "direct")
+
     # Exercise a separate application, including package resolution and static C11.
     app = work / "app"
     run("rook", "new", app)
@@ -86,4 +102,12 @@ with tempfile.TemporaryDirectory(prefix="rook-mathx-") as tmp:
             run(work / "bad", error=message)
         else:
             raise AssertionError(first)
+    if opts.dist:
+        opts.dist.mkdir(parents=True, exist_ok=True)
+        label = f"rook-mathx-1.0.0-{target}"
+        with tarfile.open(opts.dist / (label + ".tar.gz"), "w:gz") as tar:
+            for file in (plugin, archive, repo / "LICENSE", repo / "README.md",
+                         repo / "rook.json", repo / "src/lib.rook", repo / "tests/main.rook"):
+                relative = file.relative_to(repo) if repo in file.parents else Path("lib") / file.name
+                tar.add(file, arcname=str(Path(label) / relative))
     print(f"mathx {target}: external RBC, dynamic C11, packaged VM and static C11 passed")

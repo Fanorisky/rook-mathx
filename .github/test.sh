@@ -6,7 +6,9 @@ if [[ $1 == cygwin ]]; then
 fi
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-tag=plugin-sdk-v1.0.0-rc.1
+# Pin the oldest supported compiler for compatibility. Compile distributed
+# plugins against the standalone stable ABI, independently of that runtime.
+tag=plugin-sdk-v1.0.0
 download() {
     local archive="$work/$2"
     curl --retry 3 -fsSL "https://github.com/Fanorisky/$1/releases/download/$tag/$2" -o "$archive"
@@ -15,7 +17,8 @@ download() {
 }
 checksum=(sha256sum -c -)
 if ! command -v sha256sum >/dev/null; then checksum=(shasum -a 256 -c -); fi
-download CastleVM rook-plugin-sdk-1.0.0-rc.1.tar.gz 6746eefbcbd177b3cb8911a7c2f0774d710660b7818a9d31540ebb76b5f8f6f5
+download CastleVM rook-plugin-sdk-1.0.0.tar.gz fec9116004055a03f994f1bdf905ccac277f1020d195a311150f883abe5734a2
+tag=plugin-sdk-v1.0.0-rc.1
 if [[ $1 == binary ]]; then
     download RookLang rook-2.0.0-linux-x86_64.tar.gz 6f8bab018297d3a16f4ccd1478b85c5d465aedce89b31ec8387f55f133bd9770
     sdk="$work/rook-2.0.0-linux-x86_64"
@@ -35,4 +38,4 @@ else
     cmake --install "$work/build" --prefix "$sdk"
 fi
 export PATH="$sdk/bin:$PATH"
-python3 tests/verify.py --sdk "$work/rook-plugin-sdk-1.0.0-rc.1"
+python3 tests/verify.py --sdk "$work/rook-plugin-sdk-1.0.0" --dist "$PWD/dist"
