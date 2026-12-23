@@ -25,6 +25,15 @@ def run(*args, cwd=repo, error=None):
     return p.stdout
 
 
+def binary(path):
+    path = Path(path)
+    if os.name == "nt":
+        exe = Path(str(path) + ".exe")
+        if exe.exists():
+            return exe
+    return path
+
+
 def compare(*args, **kwargs):
     result = run(*args, **kwargs)
     if result != expected:
@@ -45,7 +54,7 @@ with tempfile.TemporaryDirectory(prefix="rook-mathx-") as tmp:
     run("cmake", "-S", repo, "-B", build, "-G", "Ninja", "-DCMAKE_BUILD_TYPE=Release",
         "-DRookPlugin_DIR=" + str(opts.sdk.resolve() / "lib/cmake/RookPlugin"))
     run("cmake", "--build", build, "-j2")
-    suffix = ".dll" if target.endswith("cygwin") else ".dylib" if target.endswith("darwin") else ".so"
+    suffix = ".dll" if "windows" in target else ".dylib" if target.endswith("darwin") else ".so"
     plugin = build / ("mathx" + suffix)
     flags = ["--trust-plugins", "--plugin", plugin]
     rbc = work / "demo.rbc"
@@ -58,9 +67,11 @@ with tempfile.TemporaryDirectory(prefix="rook-mathx-") as tmp:
     run(cc, "-std=c11", "-fexceptions", "-I", sdk / "include", "-c", work / "demo.c",
         "-o", work / "demo.o")
     libraries = ["-ldl"] if target.endswith("linux-gnu") else []
+    if "windows" in target:
+        libraries += ["-lws2_32", "-lbcrypt"]
     run(cxx, work / "demo.o", sdk / "lib/libcastle_runtime.a", "-pthread", *libraries,
         "-o", work / "dynamic")
-    compare(work / "dynamic", *flags)
+    compare(binary(work / "dynamic"), *flags)
 
     # Independently build the static SDK entry and test it in emitted C11.
     linked = work / "linked"
@@ -74,7 +85,7 @@ with tempfile.TemporaryDirectory(prefix="rook-mathx-") as tmp:
         "-I", work / "stage", "-c", work / "demo.c", "-o", work / "linked.o")
     run(cxx, work / "linked.o", archive, sdk / "lib/libcastle_runtime.a", "-pthread",
         *libraries, "-o", work / "direct")
-    compare(work / "direct")
+    compare(binary(work / "direct"))
 
     # Exercise a separate application, including package resolution and static C11.
     app = work / "app"
@@ -86,7 +97,7 @@ with tempfile.TemporaryDirectory(prefix="rook-mathx-") as tmp:
     approved = ["--trust-plugins", "--offline", "--frozen"]
     compare("rook", "run", *approved, cwd=app)
     run("rook", "build", "--native", *approved, "-o", work / "static", cwd=app)
-    compare(work / "static")
+    compare(binary(work / "static"))
     for path in sorted((repo / "tests").glob("*.rook")):
         if path.name == "main.rook":
             continue
@@ -99,7 +110,7 @@ with tempfile.TemporaryDirectory(prefix="rook-mathx-") as tmp:
             run("castlevm", rbc, *flags, error=message)
             run("rook", "build", path, "--trust-plugins", "--native", "--offline",
                 "-o", work / "bad")
-            run(work / "bad", error=message)
+            run(binary(work / "bad"), error=message)
         else:
             raise AssertionError(first)
     if opts.dist:

@@ -15,6 +15,7 @@
       "root": "native",
       "targets": [
         "x86_64-linux-gnu",
+        "x86_64-windows-gnu",
         "x86_64-windows-cygwin",
         "aarch64-apple-darwin",
         "aarch64-android-bionic28",
