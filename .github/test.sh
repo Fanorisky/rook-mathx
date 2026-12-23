@@ -26,7 +26,12 @@ if [[ $1 == binary ]]; then
     download RookLang rook-2.0.0-linux-x86_64.tar.gz 6f8bab018297d3a16f4ccd1478b85c5d465aedce89b31ec8387f55f133bd9770
     sdk="$work/rook-2.0.0-linux-x86_64"
 else
-    download RookLang rook-2.0.0-source.tar.gz 171c489e2f6bef7a10a57a4d1cb1e581d960adf207cca42dca5735d325dcc20a
+    if [[ $1 == mingw ]]; then
+        # The published preview archive predates the native Windows target.
+        git clone --depth 1 --recurse-submodules https://github.com/Fanorisky/RookLang.git "$work/rook-2.0.0"
+    else
+        download RookLang rook-2.0.0-source.tar.gz 171c489e2f6bef7a10a57a4d1cb1e581d960adf207cca42dca5735d325dcc20a
+    fi
     if [[ $1 == cygwin || $1 == mingw ]]; then
         curl --retry 3 -fsSL -o "$work/json.tar.xz" https://github.com/nlohmann/json/releases/download/v3.12.0/json.tar.xz
         echo "42f6e95cad6ec532fd372391373363b62a14af6d771056dbfc86160e6dfff7aa  $work/json.tar.xz" | sha256sum -c
