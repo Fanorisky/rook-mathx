@@ -68,7 +68,7 @@ with tempfile.TemporaryDirectory(prefix="rook-mathx-") as tmp:
         "-o", work / "demo.o")
     libraries = ["-ldl"] if target.endswith("linux-gnu") else []
     if "windows" in target:
-        libraries += ["-lws2_32", "-lbcrypt"]
+        libraries += ["-lws2_32", "-lbcrypt", "-lcrypt32"]
     run(cxx, work / "demo.o", sdk / "lib/libcastle_runtime.a", "-pthread", *libraries,
         "-o", work / "dynamic")
     compare(binary(work / "dynamic"), *flags)
